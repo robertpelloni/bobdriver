@@ -41,3 +41,25 @@ family, under the same pattern as blib and btk.
 6. **Stabilization gate.** Combining work in this repo follows the gate
    Robert set Dec 18: library/tooling (btk/blib) and language (blang)
    stabilize first.
+
+---
+
+## Build instructions — added Dec 18, 2026 (documentation only; no build run)
+## Toolchain
+CMake for libusb and hidapi (autotools also available for libusb); libdrm is Meson + Ninja. Verification needs real USB/HID hardware or a VM with USB passthrough — enumerate-only checks run anywhere.
+
+## Build order (against the pinned references)
+1. `libs/libusb` (the base both others compare against). 2. `libs/hidapi` (CMake; it builds per-backend — linux/hidraw, libusb, etc.). 3. `libs/libdrm` (Meson, against system libpciaccess/udev).
+
+## Entry points
+libusb/hidapi: `cmake -S . -B build -G Ninja && ninja -C build`. libdrm: `meson setup build && ninja -C build`.
+
+## Verification a builder runs first
+1. Pin audit against .gitmodules and registry §8. 2. Each library's own tests green. 3. Enumeration evidence: list real USB and HID devices through the built libraries on the test machine and diff against the OS's own listing (lsusb-class ground truth) — a device the OS sees and the library misses is a finding. Printer drivers are bobprint's boundary, not this repo's.
+
+**Standing constraints on any future build:** the pinned references are
+read-only inputs — never edit inside a submodule; all combined code lands in
+this repo's own tree. Licences are load-bearing: record provenance per
+component before absorbing anything. Any failure stops and is reported;
+nothing is claimed built on the strength of a command merely having run —
+verification output is the evidence.
